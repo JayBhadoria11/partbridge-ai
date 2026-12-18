@@ -23,6 +23,10 @@ When one small part stops a production line, the same part is often lying unused
 
 You need Python 3.10 or newer.
 
+**Easiest (Windows):** download the repo (Code → Download ZIP), unzip it, and double-click **`start.bat`**. It installs everything the first time and opens http://127.0.0.1:8000 in your browser. On macOS/Linux, run `./start.sh`.
+
+**Manual:**
+
 ```bash
 cd partbridge
 python -m venv .venv
