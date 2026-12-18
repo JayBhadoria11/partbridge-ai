@@ -27,6 +27,24 @@ from .understand import parse_request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND = os.path.join(ROOT, "frontend")
 
+
+def _load_env_file(path):
+    """Read KEY=value lines from a .env file (never committed: it is in .gitignore)."""
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key, value = key.strip(), value.strip().strip('"').strip("'")
+            if key and value and not os.environ.get(key):
+                os.environ[key] = value
+
+
+_load_env_file(os.path.join(ROOT, ".env"))
+
 app = FastAPI(title="PartBridge AI", version="1.0")
 LOCK = threading.Lock()
 CON = db.init_db()

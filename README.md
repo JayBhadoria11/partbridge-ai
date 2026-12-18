@@ -41,7 +41,12 @@ Open **http://127.0.0.1:8000**. The database (`data/partbridge.db`) is created a
 - Run the accuracy test: `python -m backend.evaluate`
 
 ### Optional: reading register photos
-Get a free API key from Google AI Studio and set it before starting the server:
+Get a free API key from Google AI Studio (aistudio.google.com/apikey). Easiest way: create a file named **`.env`** in the project folder (next to `start.bat`) containing one line:
+
+```
+GEMINI_API_KEY=your-key-here
+```
+Then restart the server. `.env` is in `.gitignore`, so the key is never pushed to GitHub. Or set it in the terminal before starting:
 
 ```bash
 # Windows PowerShell:  $env:GEMINI_API_KEY="your-key"
