@@ -147,20 +147,40 @@ GEMINI_PROMPT = (
 )
 
 
+# Models tried in order. Google retires model names over time, so if one answers 404
+# the next is tried, and as a last resort the key's own model list is searched.
+MODEL_CANDIDATES = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash", "gemini-flash-latest",
+                    "gemini-flash-lite-latest", "gemini-2.5-flash"]
+_working_model = None
+API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def _discover_models(httpx, key):
+    """Ask Google which models this key can use; prefer fast 'flash' models that accept images."""
+    try:
+        r = httpx.get(f"{API_BASE}/models", params={"key": key, "pageSize": 200}, timeout=20)
+        models = r.json().get("models", []) if r.status_code == 200 else []
+    except Exception:
+        return []
+    names = [m["name"].split("/", 1)[1] for m in models
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+    flash = [n for n in names if "flash" in n and "image" not in n and "tts" not in n and "live" not in n]
+    flash.sort(key=lambda n: ("lite" not in n, "preview" in n or "exp" in n, n), reverse=False)
+    return flash
+
+
 def read_photo(content, mime_type):
     """Send a register photo to a vision model and return preview rows.
 
-    Needs the environment variable GEMINI_API_KEY (free key from Google AI Studio).
-    GEMINI_MODEL can override the model name.
+    Needs GEMINI_API_KEY (free key from Google AI Studio). GEMINI_MODEL can force a model name.
     """
+    global _working_model
     import httpx
 
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
-        raise RuntimeError("Photo reading is off: set GEMINI_API_KEY on the server (free key from "
-                           "Google AI Studio), or type the register lines in the text box instead.")
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        raise RuntimeError("Photo reading is off: add your Gemini API key (gemini_key.txt or the box on this page), "
+                           "or type the register lines in the text box instead.")
     body = {
         "contents": [{"parts": [
             {"text": GEMINI_PROMPT},
@@ -168,20 +188,39 @@ def read_photo(content, mime_type):
         ]}],
         "generationConfig": {"response_mime_type": "application/json", "temperature": 0},
     }
-    r = httpx.post(url, params={"key": key}, json=body, timeout=60)
-    if r.status_code != 200:
-        raise RuntimeError(f"Vision model error {r.status_code}: {r.text[:300]}")
-    data = r.json()
-    try:
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        items = json.loads(text)
-    except (KeyError, IndexError, json.JSONDecodeError) as e:
-        raise RuntimeError(f"Could not read the model's answer: {e}")
-    out = []
-    for it in items if isinstance(items, list) else []:
-        raw = str(it.get("item", "")).strip()
-        if not raw:
+    forced = os.environ.get("GEMINI_MODEL")
+    order = [m for m in [forced, _working_model] + MODEL_CANDIDATES if m]
+    order = list(dict.fromkeys(order))
+    tried, last_error, discovered = [], "", False
+    i = 0
+    while i < len(order):
+        model = order[i]
+        i += 1
+        tried.append(model)
+        r = httpx.post(f"{API_BASE}/models/{model}:generateContent", params={"key": key}, json=body, timeout=90)
+        if r.status_code == 404 or (r.status_code == 400 and "model" in r.text.lower() and "not" in r.text.lower()):
+            last_error = f"{model}: not available"
+            if i >= len(order) and not discovered:
+                discovered = True
+                order += [m for m in _discover_models(httpx, key) if m not in order]
             continue
-        q, qn = parse_qty(it.get("qty"))
-        out.append(preview_row(raw, q, qn))
-    return out
+        if r.status_code != 200:
+            raise RuntimeError(f"Vision model error {r.status_code} ({model}): {r.text[:300]}")
+        _working_model = model
+        data = r.json()
+        try:
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+            items = json.loads(text)
+        except (KeyError, IndexError, json.JSONDecodeError) as e:
+            raise RuntimeError(f"Could not read the model's answer ({model}): {e}")
+        out = []
+        for it in items if isinstance(items, list) else []:
+            raw = str(it.get("item", "")).strip()
+            if not raw:
+                continue
+            q, qn = parse_qty(it.get("qty"))
+            out.append(preview_row(raw, q, qn))
+        return out
+    raise RuntimeError("No Gemini vision model is available for this key (tried: " + ", ".join(tried) + "). "
+                       "Set GEMINI_MODEL to a model listed in Google AI Studio. " + last_error)
