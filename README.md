@@ -1,6 +1,8 @@
 # PartBridge AI
 
 **Find the Part. Find the Supplier. Reduce the Downtime.**
+
+**Live demo:** https://partbridge-ai-949m.onrender.com  (free hosting: the first visit after a quiet spell can take ~50 seconds to wake up)
 Team SyntaxError · Junction 2027 (Advantage Vidarbha 2027) · Problem 2: The Missing Spare Part
 
 When one small part stops a production line, the same part is often lying unused in a factory, dealer or repair shop a few kilometres away. PartBridge AI makes that hidden local stock visible and reachable fast:
