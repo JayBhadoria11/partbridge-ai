@@ -41,19 +41,12 @@ Open **http://127.0.0.1:8000**. The database (`data/partbridge.db`) is created a
 - Run the accuracy test: `python -m backend.evaluate`
 
 ### Optional: reading register photos
-Get a free API key from Google AI Studio (aistudio.google.com/apikey). Easiest way: create a file named **`.env`** in the project folder (next to `start.bat`) containing one line:
+Get a free API key at **aistudio.google.com/apikey**, then do **one** of these. No files to edit:
 
-```
-GEMINI_API_KEY=your-key-here
-```
-Then restart the server. `.env` is in `.gitignore`, so the key is never pushed to GitHub. Or set it in the terminal before starting:
+- **In the app:** Supplier page → **Add stock** → paste the key in the box under "Photo of paper register" → **Save**. It is checked with Google and turned on at once.
+- **Or in `start.bat`:** on the first run it asks for the key. Right-click to paste, then press Enter.
 
-```bash
-# Windows PowerShell:  $env:GEMINI_API_KEY="your-key"
-# macOS/Linux:         export GEMINI_API_KEY="your-key"
-uvicorn backend.main:app --reload
-```
-`GEMINI_MODEL` can change the model (default `gemini-2.5-flash`). Without a key, the photo option explains itself and typed lines still work. **Don't commit your key to GitHub.**
+The key is saved in a local `.env` file, which is in `.gitignore` and never pushed to GitHub. Use "change key" in the app to replace it. For a deployed server, set the `GEMINI_API_KEY` environment variable instead (the paste box only works on the computer running the app).
 
 ---
 

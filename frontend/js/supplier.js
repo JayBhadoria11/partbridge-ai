@@ -11,11 +11,7 @@ let lastAlertsJson = "";
   $("me").addEventListener("change", () => { lastAlertsJson = ""; refreshAll(); });
   refreshAll();
   setInterval(loadAlerts, 3000);
-  API.get("/api/health").then((h) => {
-    $("photoStatus").textContent = h.photo_reading
-      ? "Photo reading is on."
-      : "Photo reading needs a free GEMINI_API_KEY on the server (see README). Typed lines work without it.";
-  });
+  API.get("/api/health").then(renderKeyBox);
 })();
 
 function showTab(name) {
@@ -126,6 +122,45 @@ async function loadStock() {
       toast("Quantity updated");
     })
   );
+}
+
+// ------------------------------------------------------------------ Gemini key (photo reading)
+function renderKeyBox(h, note) {
+  const box = $("photoStatus");
+  $("photoIn").disabled = !h.photo_reading;
+  if (h.photo_reading) {
+    box.innerHTML = `<span class="pill pill-exact">Photo reading is on</span>
+      <span class="muted">key ${esc(h.key_hint || "")}</span>
+      <a href="#" id="changeKey" style="margin-left:.3rem">change key</a>
+      ${note ? `<div class="notice notice-warn" style="margin-top:.4rem">${esc(note)}</div>` : ""}`;
+    $("changeKey").addEventListener("click", (e) => {
+      e.preventDefault();
+      renderKeyBox({ photo_reading: false });
+    });
+    return;
+  }
+  box.innerHTML = `<div class="muted" style="margin-bottom:.35rem">To turn this on, paste your free Gemini API key
+      (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one here</a>):</div>
+    <div style="display:flex;gap:.4rem">
+      <input type="password" id="keyIn" placeholder="Paste API key" autocomplete="off" style="padding:.4rem .55rem">
+      <button class="btn btn-primary btn-sm" id="keyBtn">Save</button></div>
+    <div id="keyMsg" class="muted" style="margin-top:.3rem"></div>`;
+  const save = async () => {
+    const key = $("keyIn").value.trim();
+    if (!key) return;
+    $("keyBtn").disabled = true;
+    $("keyMsg").textContent = "Checking the key with Google…";
+    try {
+      const res = await API.post("/api/settings/gemini-key", { api_key: key });
+      renderKeyBox(res, res.warning);
+      toast("Photo reading is on. Upload a register photo.");
+    } catch (err) {
+      $("keyMsg").innerHTML = `<span style="color:var(--rej)">${esc(err.message)}</span>`;
+      $("keyBtn").disabled = false;
+    }
+  };
+  $("keyBtn").addEventListener("click", save);
+  $("keyIn").addEventListener("keydown", (e) => e.key === "Enter" && save());
 }
 
 // ------------------------------------------------------------------ add stock

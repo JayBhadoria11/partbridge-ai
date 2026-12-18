@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date, datetime
 from typing import List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -83,9 +83,84 @@ def _request_view(request_id):
 
 
 # ---------------------------------------------------------------- read endpoints
+ENV_PATH = os.path.join(ROOT, ".env")
+
+
+def _masked_key():
+    k = os.environ.get("GEMINI_API_KEY", "")
+    return ("…" + k[-4:]) if len(k) >= 8 else None
+
+
 @app.get("/api/health")
 def health():
-    return {"ok": True, "photo_reading": bool(os.environ.get("GEMINI_API_KEY"))}
+    return {"ok": True, "photo_reading": bool(os.environ.get("GEMINI_API_KEY")), "key_hint": _masked_key()}
+
+
+class KeyIn(BaseModel):
+    api_key: str
+
+
+def _is_local(request: Request):
+    host = request.client.host if request.client else ""
+    return host in ("127.0.0.1", "::1", "localhost", "testclient") or os.environ.get("ALLOW_KEY_SETUP") == "1"
+
+
+def _write_env_key(key):
+    """Save GEMINI_API_KEY into .env, keeping any other lines."""
+    lines = []
+    if os.path.exists(ENV_PATH):
+        with open(ENV_PATH, encoding="utf-8-sig") as f:
+            lines = [l.rstrip("\n") for l in f if not l.strip().lstrip("# ").startswith("GEMINI_API_KEY")]
+    lines.append(f"GEMINI_API_KEY={key}")
+    with open(ENV_PATH, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+@app.post("/api/settings/gemini-key")
+def set_gemini_key(body: KeyIn, request: Request):
+    """Paste-and-go setup: checks the key with Google, saves it to .env, turns photo reading on at once.
+    Only allowed from this computer, so a deployed site can't be reconfigured by visitors."""
+    if not _is_local(request):
+        raise HTTPException(403, "The API key can only be set from the computer running PartBridge AI.")
+    key = body.api_key.strip().strip('"').strip("'")
+    if key.upper().startswith("GEMINI_API_KEY="):
+        key = key.split("=", 1)[1].strip()
+    if len(key) < 20 or " " in key:
+        raise HTTPException(400, "That doesn't look like an API key. Copy the whole key from Google AI Studio.")
+    warning = None
+    try:
+        import httpx
+        r = httpx.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": key, "pageSize": 1},
+                      timeout=10)
+        google_error = {}
+        try:
+            google_error = r.json().get("error", {}) if r.headers.get("content-type", "").startswith("application/json") else {}
+        except ValueError:
+            pass
+        if r.status_code in (400, 401, 403) and "key" in str(google_error.get("message", "")).lower():
+            raise HTTPException(400, "Google rejected this key. Check you copied it fully, or create a new one in Google AI Studio.")
+        if r.status_code != 200 and not google_error:
+            warning = "Saved, but Google could not be reached to check the key. It will be tried on the first photo."
+    except HTTPException:
+        raise
+    except Exception:
+        warning = "Saved, but the key could not be checked (no internet?). It will be tried on the first photo."
+    _write_env_key(key)
+    os.environ["GEMINI_API_KEY"] = key
+    return {"ok": True, "photo_reading": True, "key_hint": _masked_key(), "warning": warning}
+
+
+@app.delete("/api/settings/gemini-key")
+def remove_gemini_key(request: Request):
+    if not _is_local(request):
+        raise HTTPException(403, "The API key can only be changed from the computer running PartBridge AI.")
+    if os.path.exists(ENV_PATH):
+        with open(ENV_PATH, encoding="utf-8-sig") as f:
+            keep = [l for l in f if not l.strip().startswith("GEMINI_API_KEY")]
+        with open(ENV_PATH, "w", encoding="utf-8") as f:
+            f.writelines(keep)
+    os.environ.pop("GEMINI_API_KEY", None)
+    return {"ok": True, "photo_reading": False}
 
 
 @app.get("/api/businesses")
