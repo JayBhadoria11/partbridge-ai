@@ -1,0 +1,153 @@
+stock_id,business_id,raw_name,qty,price_inr,condition,updated_days_ago
+1,F2,brg 6205 2rs,4,420,new (spare),21
+2,D1,SKF 6205-2RS1,10,450,new,2
+3,R1,6205 ZZ bearing,6,380,new,5
+4,D2,6305-2RS NBC,8,520,new,3
+5,D4,6205 2RS,2,440,new,1
+6,R2,Bearing 6205 NBC,,,"used, good",45
+7,F5,6205-2Z FAG,3,,new (spare),12
+8,D3,thermocouple K-type 1200C,5,1850,new,4
+9,D2,RTD pt100 sensor,7,950,new,6
+10,F4,J type thermocouple,2,,new (spare),15
+11,D3,schneider LC1 D32,3,2100,new,2
+12,R1,contactor LC1D18 230V,2,1200,"used, tested",9
+13,F1,contactor LC1-D32 230VAC,3,,new,3
+14,F1,Fenner A48,,,new,45
+15,F1,b 52 vbelt,12,,new,10
+16,F1,63052RSH,20,,new (spare),14
+17,F1,BRG.6204.2RSH,2,,new,30
+18,F1,TC J type,2,,new,10
+19,F1,A42,20,,new,21
+20,F1,"solenoid valve 1/2"" 230V AC",8,,new (spare),60
+21,F1,"ball valve 1"" screwed PN16",10,,new,0
+22,F1,ball bearing 6207 2RSH C3,8,,new,2
+23,F1,6206-2 RS,4,,new (spare),14
+24,F1,ZKL 6207-ZZ,2,,new,5
+25,F1,pressure transmitter 0-10 bar 4-20mA,10,,new,3
+26,F1,SKF 6204-zz,,,new (spare),14
+27,F2,solenoid valve 1/2 inch 24V DC,4,,new,21
+28,F2,c 75 vbelt,4,,new,3
+29,F2,BRG.6205.ZZ,1,,new (spare),30
+30,F2,B60,,,new,30
+31,F2,a 42 vbelt,10,,"used, good",10
+32,F2,6204-ZZ,,,new,0
+33,F2,pressure transmitter 0-10 bar 4-20mA,3,,new (spare),10
+34,F2,brg 6306 2RSH,6,,new,1
+35,F2,LC1D32,2,,new,5
+36,F3,schneider LC1 D32,6,,new,5
+37,F3,6205-2RSH,10,,new,2
+38,F3,6306 2rs,2,,new,14
+39,F3,m18 npn prox,6,,new,7
+40,F3,a 48 vbelt,2,,new,1
+41,F3,6202-ZZ,5,,new,3
+42,F3,Pt100 probe 6mm,8,,"used, good",0
+43,F3,BRG.6204.ZZ,12,,new,0
+44,F3,ZKL 6206-zz,10,,new (spare),30
+45,F3,J type thermocouple,20,,"used, good",21
+46,F3,pressure transmitter 0-16 bar 4-20mA,,,new,3
+47,F3,BV 1in pn16,5,,new,3
+48,F4,Fenner B68,2,,"used, good",0
+49,F4,M12 PNP inductive sensor,10,,new,1
+50,F4,LC1D32,20,,new (spare),60
+51,F4,c 75 vbelt,20,,new (spare),30
+52,F4,ZKL 6204-2rs,,,new,21
+53,F4,63062Z,8,,new (spare),7
+54,F4,thermocouple j,8,,new,3
+55,F4,Fenner B52,10,,new,60
+56,F4,1 inch ball valve PN16,3,,new,60
+57,F4,m18 npn prox,4,,new,60
+58,F4,"SV 1"" 24 VDC",6,,"used, good",14
+59,F4,6202ZZ,4,,new,0
+60,F4,inductive prox m18 pnp NO,1,,new (spare),14
+61,F4,ball valve 1 inch PN40 screwed,2,,new,1
+62,F5,pressure transmitter 0-16 bar 4-20mA,,,new,1
+63,F5,BV 1in pn16,10,,new,7
+64,F5,solenoid valve 1 inch 24VDC,2,,new,60
+65,F5,V belt A 42,1,,"used, good",21
+66,F5,A48,5,,"used, good",60
+67,F5,SKF 6203-2rs,20,,new (spare),1
+68,F5,brg 6207 ZZ,20,,new,1
+69,F5,V belt B 68,1,,"used, good",21
+70,F5,6202 ZZ,20,,"used, good",60
+71,F5,M12 PNP inductive sensor,20,,"used, good",2
+72,F5,NTN 6306-2RS1,5,,new (spare),5
+73,F6,solenoid valve 1/2 230 vac,20,,"used, good",45
+74,F6,furnace temp probe K type,5,,new,10
+75,F6,contactor LC1D25 230V,2,,"used, good",1
+76,F6,pressure transmitter 0-10 bar 4-20mA,3,,new (spare),60
+77,F6,brg 6206 2 RS,8,,new (spare),21
+78,F6,62042RS,5,,new,1
+79,F6,solenoid valve 1 inch 24VDC,6,,new,0
+80,F6,B-68,20,,new (spare),45
+81,F6,Bearing 6305-2Z SKF,10,,"used, good",60
+82,F6,ball bearing 6305 2rs C3,2,,"used, good",14
+83,D1,6305-2rs,6,,new,2
+84,D1,6204-zz,10,,new (spare),45
+85,D1,6305ZZ,3,,new,30
+86,D1,63062rs,1,,new,14
+87,D1,BRG.6206.2 RS,2,,"used, good",30
+88,D1,6203ZZ,10,,"used, good",5
+89,D1,BRG.6202.2 RS,1,,new,14
+90,D1,brg 6204 2rs,4,,new,5
+91,D1,ball bearing 6206 2Z C3,2,,"used, good",1
+92,D1,Bearing 6306-2Z NBC,6,,new,3
+93,D1,ball bearing 6207 zz C3,10,,"used, good",14
+94,D1,6207-2RS,10,,"used, good",45
+95,D1,6205 ZZ,10,,new (spare),60
+96,D2,6207 2 RS,20,,"used, good",14
+97,D2,ball bearing 6206 2 RS C3,20,,new,3
+98,D2,thermocouple j,12,,"used, good",0
+99,D2,proximity sensor M18 PNP,10,,new (spare),7
+100,D2,6306zz,12,,new (spare),60
+101,D2,K type thermocouple,3,,new (spare),10
+102,D2,M12 PNP inductive sensor,3,,new,3
+103,D2,pressure transmitter 0-10 bar 4-20mA,2,,new,14
+104,D2,"SV 1/2"" 24VDC",1,,"used, good",60
+105,D2,6306 2 RS,1,,"used, good",0
+106,D3,m18 npn prox,20,,new,0
+107,D3,pressure sensor 10 bar 4-20mA,4,,"used, good",45
+108,D3,"1"" ball valve PN 40 SS screwed",1,,new,14
+109,D3,"SV 1/2"" 24VDC",20,,new,3
+110,D3,schneider LC1-D18,10,,new,14
+111,D3,solenoid valve 1 inch 24VDC,5,,"used, good",1
+112,D3,J type thermocouple,8,,new,14
+113,D3,schneider LC1 D32,2,,new,1
+114,D3,contactor LC1D25 230V,1,,new (spare),2
+115,D3,BV 1in pn16,10,,new,45
+116,D3,K type thermocouple,3,,new,7
+117,D3,"solenoid valve 1/2"" 230V AC",2,,new,5
+118,D4,C75,10,,new,1
+119,D4,6306 2Z,3,,new,0
+120,D4,ball bearing 6207 2RSH C3,5,,new,45
+121,D4,Bearing 6202-2 RS ZKL,8,,"used, good",7
+122,D4,6203-ZZ,20,,new,10
+123,D4,A-48,8,,new,5
+124,D4,brg 6204 2RS,2,,new,30
+125,D4,63052Z,5,,new (spare),45
+126,D4,b 52 vbelt,2,,new,21
+127,R1,inductive prox m18 pnp NO,10,,new,21
+128,R1,6306 2rs,8,,"used, good",2
+129,R1,NBC 6205-2Z,12,,"used, good",3
+130,R1,"solenoid valve 1/2"" 230V AC",10,,new,2
+131,R1,V belt A 42,1,,new,21
+132,R1,c 75 vbelt,2,,new,14
+133,R1,solenoid valve 1 inch 24VDC,4,,new (spare),21
+134,R1,ZKL 6206-ZZ,4,,new,5
+135,R1,V-Belt B-60 inch,12,,"used, good",14
+136,R1,B-68,2,,"used, good",45
+137,R1,schneider LC1-D18,3,,"used, good",45
+138,R1,proximity M12 PNP,1,,new,21
+139,R1,Fenner B52,8,,"used, good",10
+140,R2,brg 6202 2RS1,3,,new,30
+141,R2,6202 zz,2,,new,45
+142,R2,proximity M12 PNP,5,,"used, good",14
+143,R2,m18 npn prox,8,,new,21
+144,R2,ball bearing 6204 2RS C3,2,,"used, good",2
+145,R2,BRG.6305.2Z,,,new,21
+146,R2,B-60,10,,"used, good",30
+147,R2,6205-2RS,20,,new,3
+148,R2,BRG.6207.2RS,4,,"used, good",10
+149,F3,bearing big size (old m/c),1,,new,90
+150,R2,sensor - misc,2,,new,90
+151,F6,belt for compressor,2,,new,40
+152,F1,spare valve (yellow),1,,new,90

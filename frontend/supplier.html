@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PartBridge AI — Supplier</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <div class="card">
+      <div class="row" style="align-items:end">
+        <div style="flex:2">
+          <h2 style="margin:0">Supplier desk</h2>
+          <p class="muted" style="margin:.2rem 0 0">Answer urgent requests and share your spare stock. You decide what to share.</p>
+        </div>
+        <div style="flex:1.4">
+          <label for="me" style="margin-top:0">You are</label>
+          <select id="me"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="alerts">Incoming requests <span class="count" id="alertCount">0</span></button>
+        <button class="tab" data-tab="stock">My stock <span class="count" id="stockCount">0</span></button>
+        <button class="tab" data-tab="add">Add stock (Excel, photo, typed)</button>
+      </div>
+
+      <!-- Alerts -->
+      <div id="tab-alerts"></div>
+
+      <!-- Stock -->
+      <div id="tab-stock" class="hidden"></div>
+
+      <!-- Add stock -->
+      <div id="tab-add" class="hidden">
+        <p class="muted" style="margin-top:0">Upload stock however you keep it today. Messy names are fine: we clean them and show you the result before saving.</p>
+        <div class="method-grid">
+          <div class="method">
+            <h3>📊 Excel or CSV</h3>
+            <p>Any column names. We find the item, quantity and price columns.</p>
+            <input type="file" id="fileIn" accept=".xlsx,.xls,.csv">
+            <div class="examples"><span class="example" data-sample="samples/factory_stock_messy.xlsx">Try messy factory Excel</span>
+              <span class="example" data-sample="samples/dealer_stock.csv">Try dealer CSV</span></div>
+          </div>
+          <div class="method">
+            <h3>📷 Photo of paper register</h3>
+            <p>A vision AI reads each handwritten row. You check before saving.</p>
+            <input type="file" id="photoIn" accept="image/*" capture="environment">
+            <div id="photoStatus" class="muted" style="font-size:.8rem;margin-top:.4rem"></div>
+          </div>
+          <div class="method">
+            <h3>⌨️ Type register lines</h3>
+            <p>One item per line, quantity at the end.</p>
+            <textarea id="linesIn" rows="5">brg 6205 2rs - 6 nos
+V belt A48  2
+PT-100 RTD 3 wire : 1 no
+solenoid valve 1/2 230 vac x 2
+old motor brush set - 4</textarea>
+            <button class="btn btn-ghost btn-sm" id="linesBtn" style="margin-top:.5rem">Read these lines</button>
+          </div>
+        </div>
+        <div id="preview" style="margin-top:1.2rem"></div>
+      </div>
+    </div>
+  </main>
+  <p class="footer-note">All businesses and stock shown are simulated demo data.</p>
+
+  <script src="js/api.js"></script>
+  <script src="js/supplier.js"></script>
+</body>
+</html>

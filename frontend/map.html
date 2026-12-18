@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PartBridge AI — Network map</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page grid-2" style="grid-template-columns:1fr 380px">
+    <section class="card">
+      <h2>Pilot network: MIDC Hingna, Butibori, MIHAN</h2>
+      <div id="map"></div>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>Factory</span>
+        <span><i style="background:#f77f00"></i>Dealer</span>
+        <span><i style="background:#16a34a"></i>Repair shop</span>
+        <span class="muted">Circle size = number of shared stock lines</span>
+      </div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>Network at a glance</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="card">
+        <h3>Shared stock by category</h3>
+        <canvas id="catChart" height="220"></canvas>
+      </div>
+      <div class="card">
+        <h3>Most requested parts</h3>
+        <canvas id="reqChart" height="160"></canvas>
+        <div id="reqEmpty" class="muted" style="font-size:.85rem"></div>
+      </div>
+      <div class="card">
+        <h3>Demo controls</h3>
+        <p class="muted" style="font-size:.85rem;margin:.2rem 0 .6rem">Reset puts back the original simulated stock and clears all requests.</p>
+        <button class="btn btn-ghost" id="reset">Reset demo data</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/chart.umd.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>

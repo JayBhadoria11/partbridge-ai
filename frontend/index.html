@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PartBridge AI — Find the part</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page grid-2">
+    <!-- Left: request form -->
+    <section class="card sticky">
+      <h2>Report a breakdown</h2>
+      <p class="muted" style="margin:0">Type the part the way you would say it. PartBridge AI reads the part number, quantity and urgency.</p>
+
+      <label for="buyer">You are</label>
+      <select id="buyer"></select>
+
+      <label for="text">What do you need?</label>
+      <textarea id="text" placeholder="e.g. Need 4 bearings 6205-2RS urgently, line down"></textarea>
+      <div class="examples" id="examples">
+        <span class="example" data-t="Need 4 bearings 6205-2RS urgently, line down">Bearing, line down</span>
+        <span class="example" data-t="need temperature sensor for furnace up to 800 C">Furnace sensor (no part no.)</span>
+        <span class="example" data-t="contactor LC1D25 230V urgent">Contactor</span>
+        <span class="example" data-t="V belt B52 x 3">V-belt</span>
+        <span class="example" data-t="solenoid valve half inch 230VAC">Solenoid valve</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="qty">Quantity (optional)</label>
+          <input id="qty" type="number" min="1" placeholder="from text">
+        </div>
+        <div>
+          <label for="urgency">Urgency</label>
+          <select id="urgency">
+            <option value="auto">Auto (from words)</option>
+            <option value="normal">Normal</option>
+            <option value="high">High (today)</option>
+            <option value="critical">Critical (line down)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="go">Find the part</button>
+      <p class="muted" style="font-size:.8rem;margin:.8rem 0 0">PartBridge AI suggests alternatives but never certifies that a different part fits. A qualified engineer must approve any non-exact part.</p>
+    </section>
+
+    <!-- Right: results and tracking -->
+    <section>
+      <div class="card" id="results">
+        <div class="empty">
+          <div class="big">🔧</div>
+          <div><b>Line stopped because of one small part?</b></div>
+          <div>Describe it on the left. We search stock across nearby factories, dealers and repair shops in MIDC Hingna, Butibori and MIHAN.</div>
+        </div>
+      </div>
+      <div class="card hidden" id="tracking"></div>
+    </section>
+  </main>
+  <p class="footer-note">Junction 2027 · Team SyntaxError · All businesses and stock shown are simulated demo data.</p>
+
+  <script src="js/api.js"></script>
+  <script src="js/buyer.js"></script>
+</body>
+</html>

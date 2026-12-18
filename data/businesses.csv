@@ -1,0 +1,13 @@
+business_id,name,type,area,lat,lon,contact_person
+F1,Shree Auto Components,factory,MIDC Hingna,21.105,78.975,Mr. Deshmukh
+F2,Nagpur Precision Castings,factory,MIDC Hingna,21.1086,79.00349,Ms. Wankhede
+F3,Orange City Packaging,factory,MIDC Butibori,20.94741,78.94028,Mr. Bhoyar
+F4,Wardha Road Agro Foods,factory,MIHAN,21.07011,79.04186,Ms. Thakre
+F5,Butibori Steel Fabricators,factory,MIDC Butibori,20.93569,78.95861,Mr. Kale
+F6,MIHAN Aero Parts,factory,MIHAN,21.0575,79.02642,Mr. Raut
+D1,Hingna Bearing House,dealer,MIDC Hingna,21.07797,79.01266,Mr. Agrawal
+D2,Central India Industrial Supplies,dealer,MIHAN,21.0638,79.05248,Ms. Jain
+D3,Butibori Electricals & Automation,dealer,MIDC Butibori,20.9429,78.95089,Mr. Meshram
+D4,Vidarbha Belts & Transmission,dealer,MIDC Hingna,21.12122,78.94989,Mr. Khandelwal
+R1,Sai Motor Rewinding & Repair,repair_shop,MIDC Hingna,21.12257,78.97886,Mr. Shende
+R2,MIDC Machine Repair Works,repair_shop,MIDC Butibori,20.93209,78.94414,Mr. Gawande

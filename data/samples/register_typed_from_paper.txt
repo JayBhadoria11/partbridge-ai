@@ -1,0 +1,5 @@
+brg 6205 2rs - 6 nos
+V belt A48  2
+PT-100 RTD 3 wire : 1 no
+solenoid valve 1/2 230 vac x 2
+old motor brush set - 4
