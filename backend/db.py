@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS stock (
 CREATE TABLE IF NOT EXISTS requests (
   request_id INTEGER PRIMARY KEY AUTOINCREMENT, buyer_id TEXT, text TEXT, parsed_json TEXT,
   results_json TEXT, qty INTEGER, urgency TEXT, status TEXT, created_at TEXT,
-  broadcast_at TEXT, confirmed_at TEXT, completed_at TEXT, confirmed_alert_id INTEGER
+  broadcast_at TEXT, confirmed_at TEXT, completed_at TEXT, confirmed_alert_id INTEGER,
+  stock_change_json TEXT
 );
 CREATE TABLE IF NOT EXISTS alerts (
   alert_id INTEGER PRIMARY KEY AUTOINCREMENT, request_id INTEGER, stock_id INTEGER, business_id TEXT,
@@ -55,6 +56,9 @@ def init_db(reset=False):
     fresh = not os.path.exists(DB_PATH)
     con = connect()
     con.executescript(SCHEMA)
+    cols = [r[1] for r in con.execute("PRAGMA table_info(requests)")]
+    if "stock_change_json" not in cols:  # databases created before purchase history existed
+        con.execute("ALTER TABLE requests ADD COLUMN stock_change_json TEXT")
     if fresh:
         with open(os.path.join(DATA, "businesses.csv"), newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):

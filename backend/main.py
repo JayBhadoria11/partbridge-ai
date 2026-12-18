@@ -56,6 +56,8 @@ def _request_view(request_id):
     out = dict(r)
     out["parsed"] = json.loads(out.pop("parsed_json"))
     out["results"] = json.loads(out.pop("results_json"))
+    sc = out.pop("stock_change_json", None)
+    out["stock_change"] = json.loads(sc) if sc else None
     out["buyer_name"] = biz[out["buyer_id"]]["name"]
     out["alerts"] = alerts
     out["server_time"] = bc.now()
@@ -129,6 +131,45 @@ def create_request(body: RequestIn):
         return _request_view(cur.lastrowid)
 
 
+@app.get("/api/requests")
+def list_requests(buyer_id: str, limit: int = 50):
+    """Purchase history for one buyer, newest first."""
+    with LOCK:
+        biz = db.businesses(CON)
+        rows = CON.execute("SELECT * FROM requests WHERE buyer_id=? ORDER BY request_id DESC LIMIT ?",
+                           (buyer_id, limit)).fetchall()
+        out = []
+        for r in rows:
+            p = json.loads(r["parsed_json"])
+            item = {
+                "request_id": r["request_id"], "text": r["text"], "part_no": p.get("part_no"),
+                "category": CATEGORY_LABELS.get(p.get("category"), p.get("category")),
+                "qty": r["qty"], "urgency": r["urgency"], "status": r["status"],
+                "created_at": r["created_at"], "confirmed_at": r["confirmed_at"], "completed_at": r["completed_at"],
+                "holder": None, "price_inr": None, "qty_received": None, "minutes": None,
+            }
+            if r["confirmed_alert_id"]:
+                a = CON.execute("SELECT * FROM alerts WHERE alert_id=?", (r["confirmed_alert_id"],)).fetchone()
+                item["holder"] = biz[a["business_id"]]["name"]
+                item["price_inr"] = a["price_inr"]
+                item["qty_received"] = a["qty_offered"] or r["qty"]
+            if r["completed_at"]:
+                item["minutes"] = round((datetime.fromisoformat(r["completed_at"]) -
+                                         datetime.fromisoformat(r["created_at"])).total_seconds() / 60, 1)
+            out.append(item)
+    done = [i for i in out if i["status"] == "completed"]
+    spend = sum((i["price_inr"] or 0) * (i["qty_received"] or 0) for i in done)
+    return {
+        "requests": out,
+        "summary": {
+            "total": len(out), "completed": len(done),
+            "in_progress": sum(1 for i in out if i["status"] in ("open", "broadcast", "confirmed", "no_response")),
+            "spend_inr": spend,
+            "avg_minutes": round(sum(i["minutes"] for i in done) / len(done), 1) if done else None,
+        },
+    }
+
+
 @app.get("/api/request/{request_id}")
 def get_request(request_id: int):
     with LOCK:
@@ -166,9 +207,7 @@ def handover(request_id: int):
             change = bc.handover(CON, request_id)
         except ValueError as e:
             raise HTTPException(400, str(e))
-        out = _request_view(request_id)
-        out["stock_change"] = change
-        return out
+        return _request_view(request_id)
 
 
 # ---------------------------------------------------------------- supplier: alerts

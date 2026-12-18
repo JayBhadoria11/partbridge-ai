@@ -18,12 +18,13 @@ let lastAlertsJson = "";
   });
 })();
 
-document.querySelectorAll(".tab").forEach((t) =>
-  t.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
-    ["alerts", "stock", "add"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
-  })
-);
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
+  ["alerts", "stock", "add"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== name));
+  localStorageSet("supplier_tab", name);
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
+showTab(localStorageGet("supplier_tab") || "alerts");
 
 function refreshAll() {
   loadAlerts();

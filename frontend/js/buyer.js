@@ -6,7 +6,94 @@ let current = null; // current request view from the API
 let pollTimer = null;
 let tickTimer = null;
 
-fillBusinessSelect($("buyer"), (b) => b.type === "factory", "F1");
+fillBusinessSelect($("buyer"), (b) => b.type === "factory", "F1").then(async () => {
+  await loadHistory();
+  await restoreCurrent();
+});
+$("buyer").addEventListener("change", async () => {
+  stopPolling();
+  current = null;
+  $("results").innerHTML = EMPTY_RESULTS;
+  $("tracking").classList.add("hidden");
+  await loadHistory();
+  await restoreCurrent();
+});
+const EMPTY_RESULTS = document.getElementById("results").innerHTML;
+let histItems = [];
+
+// ---------------------------------------------------------------- purchase history
+const STATUS_TEXT = {
+  open: ["Searched, not sent", "pill-type"],
+  broadcast: ["Waiting for holders", "pill-normal"],
+  no_response: ["No holder confirmed", "pill-rej"],
+  confirmed: ["Confirmed, pick up", "pill-high"],
+  completed: ["Received", "pill-exact"],
+};
+
+function rememberCurrent(id) {
+  localStorageSet("current_" + $("buyer").value, id == null ? "" : String(id));
+}
+
+async function loadHistory() {
+  let data;
+  try { data = await API.get(`/api/requests?buyer_id=${$("buyer").value}`); } catch { return; }
+  histItems = data.requests;
+  const s = data.summary;
+  const stat = (v, k) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  const items = histItems.map((h) => {
+    const [st, cls] = STATUS_TEXT[h.status] || [h.status, "pill-type"];
+    const when = new Date(h.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const deal = h.holder ? `${esc(h.holder)}${h.price_inr ? ` · ${h.qty_received} × ${rupees(h.price_inr)}` : ""}` : "";
+    return `<button class="hist-item ${current && current.request_id === h.request_id ? "active" : ""}" data-req="${h.request_id}">
+      <div class="top"><b>#${h.request_id} · ${esc(h.part_no || h.category || "part")} × ${h.qty}</b><span class="pill ${cls}">${st}</span></div>
+      <div class="sub">${when}${h.urgency === "critical" ? " · critical" : ""}${h.minutes != null ? ` · part in hand in ${h.minutes < 1 ? "under 1" : h.minutes} min` : ""}</div>
+      ${deal ? `<div class="sub">${deal}</div>` : ""}</button>`;
+  }).join("");
+  $("history").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">My purchase history</h2>
+      <button class="btn btn-ghost btn-sm" id="newReq">+ New request</button></div>
+    ${histItems.length ? `<div class="hist-sum">${stat(s.total, "requests")}${stat(s.completed, "parts received")}
+      ${stat(s.spend_inr ? rupees(s.spend_inr) : "₹0", "spent on received parts")}${stat(s.avg_minutes ?? "—", "avg minutes to part")}</div>
+      <div class="hist-list">${items}</div>`
+    : `<div class="muted" style="margin-top:.6rem">No requests yet for this factory. Every request you make is saved here.</div>`}`;
+  document.querySelectorAll("[data-req]").forEach((b) => b.addEventListener("click", () => openRequest(Number(b.dataset.req))));
+  $("newReq").addEventListener("click", () => {
+    stopPolling();
+    current = null;
+    rememberCurrent(null);
+    $("text").value = "";
+    $("qty").value = "";
+    $("urgency").value = "auto";
+    $("results").innerHTML = EMPTY_RESULTS;
+    $("tracking").classList.add("hidden");
+    loadHistory();
+    $("text").focus();
+  });
+}
+
+async function restoreCurrent() {
+  const saved = Number(localStorageGet("current_" + $("buyer").value));
+  const inHistory = histItems.find((h) => h.request_id === saved);
+  const live = histItems.find((h) => ["broadcast", "confirmed"].includes(h.status));
+  const id = inHistory ? saved : live ? live.request_id : null;
+  if (id) await openRequest(id, false);
+}
+
+async function openRequest(id, scroll = true) {
+  stopPolling();
+  try { current = await API.get(`/api/request/${id}`); } catch (err) { return toast(err.message); }
+  rememberCurrent(id);
+  $("text").value = current.text;
+  renderResults();
+  if (current.status !== "open") {
+    renderTracking();
+    if (["broadcast", "confirmed", "no_response"].includes(current.status)) startPolling();
+  } else {
+    $("tracking").classList.add("hidden");
+  }
+  loadHistory();
+  if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 document.querySelectorAll(".example").forEach((e) =>
   e.addEventListener("click", () => {
@@ -32,8 +119,10 @@ async function submit() {
       qty: $("qty").value ? Number($("qty").value) : null,
       urgency: $("urgency").value,
     });
+    rememberCurrent(current.request_id);
     renderResults();
     $("tracking").classList.add("hidden");
+    loadHistory();
   } catch (err) {
     $("results").innerHTML = `<div class="notice notice-err">${esc(err.message)}</div>`;
   } finally {
@@ -78,13 +167,18 @@ function renderResults() {
   `;
   $("results").innerHTML = html;
 
-  const pre = new Set(r.suggested_broadcast);
+  const sent = current.status !== "open";
+  const pre = new Set(sent ? current.alerts.map((a) => a.stock_id) : r.suggested_broadcast);
   document.querySelectorAll(".pick").forEach((cb) => {
     cb.checked = pre.has(Number(cb.value));
+    cb.disabled = sent;
     cb.addEventListener("change", updateSel);
   });
   updateSel();
-  if ($("alertBtn")) $("alertBtn").addEventListener("click", doBroadcast);
+  if (sent) {
+    const bar = document.querySelector("#results .sticky-bar");
+    if (bar) bar.innerHTML = `<span class="muted">Alerts sent to ${current.alerts.length} holder${current.alerts.length > 1 ? "s" : ""}. Tracking is below.</span>`;
+  } else if ($("alertBtn")) $("alertBtn").addEventListener("click", doBroadcast);
   startTick();
 }
 
@@ -132,6 +226,7 @@ async function doBroadcast() {
     const bar = document.querySelector("#results .sticky-bar");
     if (bar) bar.innerHTML = `<span class="muted">Alerts sent. Track the reply below.</span>`;
     renderTracking();
+    loadHistory();
     $("tracking").scrollIntoView({ behavior: "smooth", block: "start" });
     startPolling();
   } catch (err) {
@@ -161,7 +256,10 @@ function startPolling() {
       fresh.alerts.forEach((a) => (a.whatsapp = keepWa[a.alert_id]));
       const changed = fresh.status !== current.status || JSON.stringify(fresh.alerts) !== JSON.stringify(current.alerts);
       current = fresh;
-      if (changed) renderTracking();
+      if (changed) {
+        renderTracking();
+        loadHistory();
+      }
       if (["completed"].includes(fresh.status)) stopPolling();
     } catch { /* keep polling */ }
   }, 2500);
@@ -218,6 +316,7 @@ function renderTracking() {
         current = await API.post(`/api/request/${c.request_id}/handover`);
         renderTracking();
         stopPolling();
+        loadHistory();
       } catch (err) {
         toast(err.message);
       }

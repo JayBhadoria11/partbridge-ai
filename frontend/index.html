@@ -8,8 +8,9 @@
 </head>
 <body>
   <main class="page grid-2">
-    <!-- Left: request form -->
-    <section class="card sticky">
+    <!-- Left: request form + purchase history -->
+    <aside>
+    <section class="card">
       <h2>Report a breakdown</h2>
       <p class="muted" style="margin:0">Type the part the way you would say it. PartBridge AI reads the part number, quantity and urgency.</p>
 
@@ -44,6 +45,11 @@
       <button class="btn btn-primary btn-block" id="go">Find the part</button>
       <p class="muted" style="font-size:.8rem;margin:.8rem 0 0">PartBridge AI suggests alternatives but never certifies that a different part fits. A qualified engineer must approve any non-exact part.</p>
     </section>
+    <section class="card" id="history">
+      <h2>My purchase history</h2>
+      <div class="muted">Loading…</div>
+    </section>
+    </aside>
 
     <!-- Right: results and tracking -->
     <section>

@@ -7,6 +7,7 @@ reduced automatically.
 Request status:  open -> broadcast -> confirmed -> completed   (or: no_response)
 Alert status:    alerted -> confirmed / declined / closed
 """
+import json
 from datetime import datetime, timezone
 from urllib.parse import quote
 
@@ -79,6 +80,8 @@ def handover(con, request_id):
     after = None if before is None else max(0, before - taken)
     con.execute("UPDATE stock SET qty=?, updated_at=? WHERE stock_id=?", (after, now()[:10], s["stock_id"]))
     con.execute("UPDATE alerts SET status='handed_over' WHERE alert_id=?", (a["alert_id"],))
-    con.execute("UPDATE requests SET status='completed', completed_at=? WHERE request_id=?", (now(), request_id))
+    change = {"stock_id": s["stock_id"], "before": before, "taken": taken, "after": after}
+    con.execute("UPDATE requests SET status='completed', completed_at=?, stock_change_json=? WHERE request_id=?",
+                (now(), json.dumps(change), request_id))
     con.commit()
-    return {"stock_id": s["stock_id"], "before": before, "taken": taken, "after": after}
+    return change
