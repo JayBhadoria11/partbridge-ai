@@ -9,24 +9,6 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem ---- one-time Gemini API key setup (for reading photos of paper registers) ----
-if exist .env goto setup_done
-echo.
-echo ==============================================================
-echo  Optional: paste your Gemini API key to read register photos.
-echo  Get a free key at https://aistudio.google.com/apikey
-echo  Right-click in this window to paste, then press Enter.
-echo  Or just press Enter to skip (you can add it later in the app).
-echo ==============================================================
-set "GKEY="
-set /p "GKEY=Gemini API key: "
-if not defined GKEY goto key_skipped
-> .env echo GEMINI_API_KEY=%GKEY%
-echo Key saved in .env (this file is never uploaded to GitHub).
-goto setup_done
-:key_skipped
-> .env echo # GEMINI_API_KEY= (skipped; add it on the Supplier page)
-:setup_done
 
 if not exist .venv (
   echo First run: setting up, this takes 1-2 minutes...

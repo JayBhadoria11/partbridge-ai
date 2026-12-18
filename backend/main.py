@@ -45,6 +45,25 @@ def _load_env_file(path):
 
 _load_env_file(os.path.join(ROOT, ".env"))
 
+KEY_FILE = os.path.join(ROOT, "gemini_key.txt")
+
+
+def _load_key_file():
+    """The simplest setup: a Notepad file gemini_key.txt next to start.bat with the key on one line."""
+    if os.environ.get("GEMINI_API_KEY") or not os.path.exists(KEY_FILE):
+        return
+    with open(KEY_FILE, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip().strip('"').strip("'")
+            if line.upper().startswith("GEMINI_API_KEY="):
+                line = line.split("=", 1)[1].strip()
+            if line and not line.startswith("#"):
+                os.environ["GEMINI_API_KEY"] = line
+                return
+
+
+_load_key_file()
+
 app = FastAPI(title="PartBridge AI", version="1.0")
 LOCK = threading.Lock()
 CON = db.init_db()
@@ -106,14 +125,9 @@ def _is_local(request: Request):
 
 
 def _write_env_key(key):
-    """Save GEMINI_API_KEY into .env, keeping any other lines."""
-    lines = []
-    if os.path.exists(ENV_PATH):
-        with open(ENV_PATH, encoding="utf-8-sig") as f:
-            lines = [l.rstrip("\n") for l in f if not l.strip().lstrip("# ").startswith("GEMINI_API_KEY")]
-    lines.append(f"GEMINI_API_KEY={key}")
-    with open(ENV_PATH, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+    """Save the key to gemini_key.txt (git-ignored), the one place PartBridge AI keeps it."""
+    with open(KEY_FILE, "w", encoding="utf-8") as f:
+        f.write(key + "\n")
 
 
 @app.post("/api/settings/gemini-key")
@@ -154,11 +168,8 @@ def set_gemini_key(body: KeyIn, request: Request):
 def remove_gemini_key(request: Request):
     if not _is_local(request):
         raise HTTPException(403, "The API key can only be changed from the computer running PartBridge AI.")
-    if os.path.exists(ENV_PATH):
-        with open(ENV_PATH, encoding="utf-8-sig") as f:
-            keep = [l for l in f if not l.strip().startswith("GEMINI_API_KEY")]
-        with open(ENV_PATH, "w", encoding="utf-8") as f:
-            f.writelines(keep)
+    if os.path.exists(KEY_FILE):
+        os.remove(KEY_FILE)
     os.environ.pop("GEMINI_API_KEY", None)
     return {"ok": True, "photo_reading": False}
 

@@ -139,8 +139,8 @@ function renderKeyBox(h, note) {
     });
     return;
   }
-  box.innerHTML = `<div class="muted" style="margin-bottom:.35rem">To turn this on, paste your free Gemini API key
-      (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one here</a>):</div>
+  box.innerHTML = `<div class="muted" style="margin-bottom:.35rem">Photo reading is not set up on this computer yet. Paste a Gemini API key once
+      (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">free key</a>):</div>
     <div style="display:flex;gap:.4rem">
       <input type="password" id="keyIn" placeholder="Paste API key" autocomplete="off" style="padding:.4rem .55rem">
       <button class="btn btn-primary btn-sm" id="keyBtn">Save</button></div>

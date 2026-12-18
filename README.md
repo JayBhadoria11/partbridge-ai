@@ -40,13 +40,13 @@ Open **http://127.0.0.1:8000**. The database (`data/partbridge.db`) is created a
 - Regenerate the simulated data: `python scripts/generate_data.py`, then use **Reset demo data** on the Network map page (or delete `data/partbridge.db`).
 - Run the accuracy test: `python -m backend.evaluate`
 
-### Optional: reading register photos
-Get a free API key at **aistudio.google.com/apikey**, then do **one** of these. No files to edit:
+### Optional: reading register photos (set up once)
+1. Get a free API key at **aistudio.google.com/apikey**.
+2. In the project folder (next to `start.bat`), create a Notepad file named **`gemini_key.txt`** and paste the key on the first line. Save.
+3. Start the app. Photo reading is on, permanently. It never asks again.
 
-- **In the app:** Supplier page → **Add stock** → paste the key in the box under "Photo of paper register" → **Save**. It is checked with Google and turned on at once.
-- **Or in `start.bat`:** on the first run it asks for the key. Right-click to paste, then press Enter.
-
-The key is saved in a local `.env` file, which is in `.gitignore` and never pushed to GitHub. Use "change key" in the app to replace it. For a deployed server, set the `GEMINI_API_KEY` environment variable instead (the paste box only works on the computer running the app).
+Alternatively, paste the key once in the box on Supplier → Add stock; it saves the same file.
+`gemini_key.txt` is in `.gitignore`, so the key is never pushed to GitHub. On a deployed server (Render), set the `GEMINI_API_KEY` environment variable once in the dashboard instead.
 
 ---
 
