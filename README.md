@@ -13,6 +13,10 @@ When one small part stops a production line, the same part is often lying unused
 
 > All businesses and stock are **simulated demo data**. The business names are fictional.
 
+| Ranked matches with reasons | Messy Excel intake | Request to handover |
+| --- | --- | --- |
+| ![Results](docs/screenshots/1_results.png) | ![Upload](docs/screenshots/5_upload_preview.png) | ![Handover](docs/screenshots/4_handover.png) |
+
 ---
 
 ## Run it (5 minutes)
