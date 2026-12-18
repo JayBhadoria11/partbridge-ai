@@ -80,13 +80,24 @@ def parse_table(content, filename):
     rows = df.values.tolist()
 
     header_idx, name_col, qty_col, price_col = None, None, None, None
+    # A header row is a row of SHORT labels that names both an item column and a quantity column.
+    # (A title like "SAI MOTOR - SPARES STOCK" contains header words but is one long cell, not a header.)
+    best = None
     for i, row in enumerate(rows[:15]):
-        nc = _find_col(row, NAME_KEYS)
-        if nc is not None:
-            header_idx, name_col = i, nc
-            qty_col = _find_col(row, QTY_KEYS)
-            price_col = _find_col(row, PRICE_KEYS)
+        cells = [str(c).strip() for c in row]
+        filled = [c for c in cells if c]
+        if len(filled) < 2 or any(len(c) > 40 for c in filled):
+            continue
+        nc, qc = _find_col(cells, NAME_KEYS), _find_col(cells, QTY_KEYS)
+        if nc is None:
+            continue
+        score = 2 if (qc is not None and qc != nc) else 1
+        if best is None or score > best[0]:
+            best = (score, i, nc, qc if qc != nc else None, _find_col(cells, PRICE_KEYS))
+        if score == 2:
             break
+    if best:
+        _, header_idx, name_col, qty_col, price_col = best
     notes = []
     if header_idx is None:
         # No recognisable header: the most text-heavy column is the name, the most numeric is qty
@@ -142,7 +153,9 @@ GEMINI_PROMPT = (
     "This is a photo of a spare-parts stock register from a small factory in India. "
     "Read every item row. Return ONLY a JSON array of objects with keys "
     "\"item\" (the part description exactly as written, keep codes like 6205-2RS) and "
-    "\"qty\" (the quantity exactly as written, or \"\" if none). Do not invent rows. "
+    "\"qty\" (the quantity exactly as written, or \"\" if none). If the item name and its code or part "
+    "number are in separate columns, join them into one item text, e.g. \"brg 6205 2rs\". The photo may be "
+    "rotated or taken at an angle. Do not invent rows. "
     "Skip headers, totals, dates and signatures."
 )
 

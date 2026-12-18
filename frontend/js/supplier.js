@@ -4,6 +4,7 @@ renderHeader("supplier");
 const $ = (id) => document.getElementById(id);
 let previewRows = [];
 let previewSource = "";
+let previewPhoto = null; // object URL of the register photo, shown beside the rows read from it
 let lastAlertsJson = "";
 
 (async function init() {
@@ -170,7 +171,10 @@ $("fileIn").addEventListener("change", async (e) => {
 });
 $("photoIn").addEventListener("change", async (e) => {
   const f = e.target.files[0];
-  if (f) await runPreview(() => API.upload("/api/stock/photo", f));
+  if (!f) return;
+  if (previewPhoto) URL.revokeObjectURL(previewPhoto);
+  previewPhoto = URL.createObjectURL(f);
+  await runPreview(() => API.upload("/api/stock/photo", f), true);
 });
 $("linesBtn").addEventListener("click", () => runPreview(() => API.post("/api/stock/text", { text: $("linesIn").value })));
 document.querySelectorAll("[data-sample]").forEach((s) =>
@@ -181,8 +185,9 @@ document.querySelectorAll("[data-sample]").forEach((s) =>
   })
 );
 
-async function runPreview(fn) {
-  $("preview").innerHTML = `<div class="muted">Reading…</div>`;
+async function runPreview(fn, isPhoto = false) {
+  if (!isPhoto) previewPhoto = null;
+  $("preview").innerHTML = `<div class="muted">${isPhoto ? "Vision AI is reading the photo…" : "Reading…"}</div>`;
   try {
     const res = await fn();
     previewRows = res.rows.map((r) => ({ ...r, keep: r.status !== "unrecognised" || true }));
@@ -204,6 +209,9 @@ function renderPreview(notes) {
       <span class="chip"><b>Recognised</b>${counts.recognised}</span>
       <span class="chip"><b>Check</b>${counts.check}</span>
       <span class="chip"><b>Not recognised</b>${counts.unrecognised}</span></div>
+    <div style="display:flex;gap:1rem;align-items:flex-start">
+    ${previewPhoto ? `<figure style="margin:0;flex:0 0 190px"><img src="${previewPhoto}" alt="Register photo" style="width:190px;border-radius:8px;border:1px solid var(--line)"><figcaption class="muted" style="font-size:.75rem">Photo uploaded</figcaption></figure>` : ""}
+    <div style="flex:1;min-width:0">
     <table><thead><tr><th>Save</th><th>As written</th><th></th><th>Clean part</th><th>Category</th><th>Qty</th><th>Status</th></tr></thead>
     <tbody>${previewRows.map((r, i) => `<tr>
       <td><input type="checkbox" data-keep="${i}" ${r.keep ? "checked" : ""}></td>
@@ -212,6 +220,7 @@ function renderPreview(notes) {
       <td>${esc(r.category || "—")}</td>
       <td><input type="number" min="0" value="${r.qty ?? ""}" placeholder="?" data-pq="${i}">${r.qty_note ? `<br><small>${esc(r.qty_note)}</small>` : ""}</td>
       <td><span class="pill ${pill[r.status]}">${r.status === "check" ? "check: best guess" : r.status}</span></td></tr>`).join("")}</tbody></table>
+    </div></div>
     <div class="muted" style="font-size:.8rem;margin-top:.5rem">Unrecognised lines are still saved as text so buyers can find them by phone. Untick anything you don't want to share.</div>
     <button class="btn btn-primary" id="saveBtn" style="margin-top:.8rem">Save to my shared stock</button>`;
   document.querySelectorAll("[data-keep]").forEach((c) => c.addEventListener("change", () => (previewRows[c.dataset.keep].keep = c.checked)));

@@ -7,10 +7,24 @@ const COLORS = { factory: "#2563eb", dealer: "#f77f00", repair_shop: "#16a34a" }
   const biz = await businesses();
   if (window.L) {
     const map = L.map("map").setView([21.03, 78.99], 11);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map);
+    let offline = false;
+    tiles.on("tileerror", () => {
+      if (offline) return;
+      offline = true; // no internet: draw the industrial areas so the map still reads clearly
+      map.removeLayer(tiles);
+      document.getElementById("map").classList.add("offline-map");
+      ["MIDC Hingna", "MIDC Butibori", "MIHAN"].forEach((area) => {
+        const inArea = biz.filter((b) => b.area === area);
+        const lat = inArea.reduce((s, b) => s + b.lat, 0) / inArea.length;
+        const lon = inArea.reduce((s, b) => s + b.lon, 0) / inArea.length;
+        L.circle([lat, lon], { radius: 4200, color: "#f77f00", weight: 1, fillColor: "#f77f00", fillOpacity: 0.06, dashArray: "4 4" }).addTo(map).bringToBack();
+      });
+      L.marker([21.1458, 79.0882], { icon: L.divIcon({ className: "", html: '<div style="font-weight:700;color:#64748b;font-size:13px;white-space:nowrap">● Nagpur city</div>' }) }).addTo(map);
+    });
     const pts = [];
     biz.forEach((b) => {
       pts.push([b.lat, b.lon]);

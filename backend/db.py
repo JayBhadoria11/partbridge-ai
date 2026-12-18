@@ -82,7 +82,8 @@ def businesses(con):
 
 
 def stock_rows(con, business_id=None):
-    q = "SELECT * FROM stock" + (" WHERE business_id=?" if business_id else "") + " ORDER BY stock_id"
+    order = " ORDER BY updated_at DESC, stock_id DESC" if business_id else " ORDER BY stock_id"  # a supplier sees newest first
+    q = "SELECT * FROM stock" + (" WHERE business_id=?" if business_id else "") + order
     rows = con.execute(q, (business_id,) if business_id else ()).fetchall()
     out = []
     for r in rows:
